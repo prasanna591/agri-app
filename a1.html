@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Farmer Advisory Copilot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #4CAF50, #2E7D32);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2E7D32, #4CAF50);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: shimmer 3s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { transform: translateX(-100%) translateY(-100%) rotate(0deg); }
+            50% { transform: translateX(0%) translateY(0%) rotate(180deg); }
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+            position: relative;
+            z-index: 2;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.95;
+            position: relative;
+            z-index: 2;
+            font-weight: 300;
+        }
+
+        .language-selector {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 20px 30px;
+            border-bottom: 3px solid #4CAF50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .language-selector label {
+            font-weight: 600;
+            color: #2e7d32;
+            font-size: 1.1rem;
+        }
+
+        .language-selector select {
+            padding: 12px 20px;
+            border: 2px solid #4CAF50;
+            border-radius: 25px;
+            font-size: 16px;
+            background: white;
+            color: #2e7d32;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .language-selector select:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.2);
+        }
+
+        .chat-container {
+            height: 450px;
+            overflow-y: auto;
+            padding: 25px;
+            background: linear-gradient(to bottom, #f8f9fa, #ffffff);
+            position: relative;
+        }
+
+        .chat-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .chat-container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .chat-container::-webkit-scrollbar-thumb {
+            background: #4CAF50;
+            border-radius: 10px;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            padding: 20px;
+            border-radius: 18px;
+            max-width: 85%;
+            animation: fadeInUp 0.4s ease-out;
+            position: relative;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .user-message {
+            background: linear-gradient(135deg, #2196F3, #1976D2);
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 5px;
+            box-shadow: 0 4px 15px rgba(33, 150, 243, 0.3);
+        }
+
+        .bot-message {
+            background: white;
+            border: 2px solid #4CAF50;
+            border-bottom-left-radius: 5px;
+            box-shadow: 0 4px 20px rgba(76, 175, 80, 0.2);
+            position: relative;
+        }
+
+        .bot-message::before {
+            content: '🤖';
+            position: absolute;
+            top: -10px;
+            left: 15px;
+            background: #4CAF50;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .action-card {
+            margin: 15px 0;
+            padding: 15px 18px;
+            border-radius: 12px;
+            border-left: 5px solid;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .action-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .action-card.green {
+            background: linear-gradient(135deg, #e8f5e8, #f1f8e9);
+            border-color: #4CAF50;
+            color: #2e7d32;
+        }
+
+        .action-card.yellow {
+            background: linear-gradient(135deg, #fff8e1, #fffde7);
+            border-color: #ff9800;
+            color: #f57c00;
+        }
+
+        .action-card.red {
+            background: linear-gradient(135deg, #ffebee, #fce4ec);
+            border-color: #f44336;
+            color: #d32f2f;
+        }
+
+        .source-info {
+            margin-top: 15px;
+            padding: 12px 16px;
+            background: linear-gradient(135deg, #e0e0e0, #eeeeee);
+            border-radius: 10px;
+            font-size: 0.9rem;
+            color: #555;
+            font-style: italic;
+            border-left: 4px solid #9e9e9e;
+        }
+
+        .input-container {
+            padding: 25px 30px;
+            background: linear-gradient(135deg, #ffffff, #f8f9fa);
+            border-top: 3px solid #4CAF50;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .input-field {
+            flex: 1;
+            padding: 18px 25px;
+            border: 2px solid #e0e0e0;
+            border-radius: 30px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #4CAF50;
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .send-btn {
+            padding: 18px 30px;
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .send-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+        }
+
+        .send-btn:active {
+            transform: translateY(0);
+        }
+
+        .voice-btn {
+            padding: 18px;
+            background: linear-gradient(135deg, #2196F3, #1976D2);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(33, 150, 243, 0.3);
+        }
+
+        .voice-btn:hover {
+            background: linear-gradient(135deg, #1976D2, #1565C0);
+            transform: scale(1.1);
+        }
+
+        .quick-queries {
+            padding: 25px 30px;
+            background: linear-gradient(135deg, #f5f5f5, #fafafa);
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .quick-queries h3 {
+            margin-bottom: 20px;
+            color: #2e7d32;
+            font-size: 1.3rem;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .query-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .query-btn {
+            padding: 15px 20px;
+            background: white;
+            border: 2px solid #4CAF50;
+            color: #2e7d32;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .query-btn:hover {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 30px;
+            color: #666;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #4CAF50;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .feature-item {
+            padding: 12px;
+            background: rgba(76, 175, 80, 0.1);
+            border-radius: 10px;
+            font-size: 0.9rem;
+            color: #2e7d32;
+            border-left: 3px solid #4CAF50;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+
+            .header {
+                padding: 30px 20px;
+            }
+
+            .header h1 {
+                font-size: 2.2rem;
+            }
+
+            .chat-container {
+                height: 350px;
+                padding: 20px;
+            }
+
+            .message {
+                max-width: 92%;
+                padding: 15px;
+            }
+
+            .input-group {
+                flex-wrap: wrap;
+            }
+
+            .input-field {
+                min-width: 100%;
+                margin-bottom: 10px;
+            }
+
+            .query-buttons {
+                grid-template-columns: 1fr;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .language-selector {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+
+        .trust-badge {
+            background: linear-gradient(135deg, #1976D2, #2196F3);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-top: 10px;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌾 AI Farmer Advisory Copilot</h1>
+            <p>Trusted Agricultural Guidance • Official Sources • Local Language Support</p>
+            <div class="trust-badge">✓ Government Approved Sources Only</div>
+        </div>
+
+        <div class="language-selector">
+            <label for="language">🌍 Choose Your Language:</label>
+            <select id="language">
+                <option value="en" selected>English</option>
+                <option value="hi">हिंदी (Hindi)</option>
+                <option value="ta">தமிழ் (Tamil)</option>
+                <option value="te">తెలుగు (Telugu)</option>
+                <option value="mr">मराठी (Marathi)</option>
+                <option value="bn">বাংলা (Bengali)</option>
+            </select>
+        </div>
+
+        <div class="chat-container" id="chatContainer">
+            <div class="message bot-message">
+                <strong>Welcome! 👋</strong><br>
+                I'm your AI Agricultural Advisor. I provide trusted farming guidance using only official government sources.
+                
+                <div class="features-grid">
+                    <div class="feature-item">🌤️ Weather Forecasts & Alerts</div>
+                    <div class="feature-item">🌾 Crop Care & Best Practices</div>
+                    <div class="feature-item">🐛 Pest Control (Approved Only)</div>
+                    <div class="feature-item">💰 Market Prices & Rates</div>
+                </div>
+
+                <div class="action-card green">
+                    ✅ All advice backed by ICAR, IMD/Meghdoot, KVK, and Agmarknet
+                </div>
+                <div class="action-card yellow">
+                    ⚠️ When uncertain, I'll connect you with KVK experts
+                </div>
+                
+                <div class="source-info">
+                    🔗 Source: Official Government Agricultural Advisory System
+                </div>
+            </div>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p><strong>Searching official databases...</strong></p>
+            <small>Fetching latest data from ICAR, IMD, KVK, and Agmarknet</small>
+        </div>
+
+        <div class="input-container">
+            <div class="input-group">
+                <input type="text" id="messageInput" class="input-field" 
+                       placeholder="Ask your farming question... (e.g., What pesticide should I use for rice crop?)">
+                <button id="voiceBtn" class="voice-btn" title="Voice Input">🎤</button>
+                <button id="sendBtn" class="send-btn">Send</button>
+            </div>
+        </div>
+
+        <div class="quick-queries">
+            <h3>🚀 Quick Questions - Click to Ask:</h3>
+            <div class="query-buttons">
+                <button class="query-btn" data-query="What's today's weather forecast?">🌤️ Today's Weather</button>
+                <button class="query-btn" data-query="Rice crop has pest problem">🐛 Rice Pest Control</button>
+                <button class="query-btn" data-query="What's tomato price today?">🍅 Tomato Market Price</button>
+                <button class="query-btn" data-query="When to sow wheat?">🌾 Wheat Sowing Time</button>
+                <button class="query-btn" data-query="PM-KISAN scheme information">💰 PM-KISAN Scheme</button>
+                <button class="query-btn" data-query="When to apply fertilizer?">🧪 Fertilizer Timing</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Enhanced responses database with detailed information
+        const responses = {
+            weather: {
+                en: {
+                    message: "Current Weather Forecast & Agricultural Advisory:",
+                    actions: [
+                        { type: "green", text: "✅ Today: 28-32°C, Light rain probability 40% in evening" },
+                        { type: "green", text: "✅ Tomorrow: Partly cloudy, good for field operations" },
+                        { type: "yellow", text: "⚠️ High humidity (85%) expected - Monitor for fungal diseases" },
+                        { type: "red", text: "❌ Avoid pesticide spraying for next 48 hours" }
+                    ],
+                    source: "📡 Source: India Meteorological Department (IMD) Meghdoot Advisory • Updated: Sept 06, 2025, 9:00 AM"
+                }
+            },
+            pest: {
+                en: {
+                    message: "Rice Crop Pest Management - Official Recommendations:",
+                    actions: [
+                        { type: "green", text: "✅ Use only Carbendazim 50% WP - 1 gram per liter water" },
+                        { type: "green", text: "✅ Apply during early morning (6-8 AM) or evening (4-6 PM)" },
+                        { type: "yellow", text: "⚠️ Wear protective equipment - mask, gloves, full-sleeve shirt" },
+                        { type: "yellow", text: "⚠️ Do not spray during flowering stage" },
+                        { type: "red", text: "❌ Never mix with non-approved chemicals or fertilizers" }
+                    ],
+                    source: "🏛️ Source: ICAR-KVK Advisory • Central Insecticides Board & Registration Committee Approved • Sept 05, 2025"
+                }
+            },
+            price: {
+                en: {
+                    message: "Today's Market Rates - Live Mandi Prices:",
+                    actions: [
+                        { type: "green", text: "✅ Delhi Mandi: ₹25-30 per kg (Grade A)" },
+                        { type: "green", text: "✅ Mumbai APMC: ₹28-35 per kg (Premium quality)" },
+                        { type: "green", text: "✅ Bangalore Market: ₹22-28 per kg (Mixed grade)" },
+                        { type: "yellow", text: "⚠️ 15% price increase from last week due to supply shortage" }
+                    ],
+                    source: "💹 Source: Agmarknet/eNAM Live Market Data • Updated: Sept 06, 2025, 10:30 AM IST"
+                }
+            },
+            sowing: {
+                en: {
+                    message: "Wheat Sowing Guidelines - Optimal Timing & Practices:",
+                    actions: [
+                        { type: "green", text: "✅ Ideal sowing window: November 15 - December 15" },
+                        { type: "green", text: "✅ Soil temperature should be 18-20°C for best germination" },
+                        { type: "green", text: "✅ Use certified seed varieties: HD-2967, PBW-725, DBW-303" },
+                        { type: "yellow", text: "⚠️ Late sowing (after Dec 20) reduces yield by 20-30%" },
+                        { type: "yellow", text: "⚠️ Ensure adequate soil moisture before sowing" }
+                    ],
+                    source: "🌾 Source: ICAR Rabi Crop Advisory • Agricultural Universities Research • 2025 Guidelines"
+                }
+            },
+            scheme: {
+                en: {
+                    message: "PM-KISAN Pradhan Mantri Kisan Samman Nidhi Scheme:",
+                    actions: [
+                        { type: "green", text: "✅ Benefit: ₹6,000 per year in 3 installments of ₹2,000 each" },
+                        { type: "green", text: "✅ Eligibility: All landholding farmers (small & marginal priority)" },
+                        { type: "green", text: "✅ Apply online: pmkisan.gov.in or visit nearest CSC" },
+                        { type: "yellow", text: "⚠️ Required documents: Aadhaar, Bank account, Land records" },
+                        { type: "yellow", text: "⚠️ Ensure bank account is linked with Aadhaar for direct transfer" }
+                    ],
+                    source: "🏛️ Source: Ministry of Agriculture & Farmers Welfare, Government of India • Official Portal"
+                }
+            },
+            fertilizer: {
+                en: {
+                    message: "Fertilizer Application Schedule - Science-Based Recommendations:",
+                    actions: [
+                        { type: "green", text: "✅ Rabi crops: Apply basal dose at sowing time" },
+                        { type: "green", text: "✅ Nitrogen: Split into 2-3 applications (sowing, tillering, flowering)" },
+                        { type: "green", text: "✅ Phosphorus & Potash: Full dose at sowing for better root development" },
+                        { type: "yellow", text: "⚠️ Base fertilizer quantity on soil health card recommendations" },
+                        { type: "yellow", text: "⚠️ Avoid fertilizer application during extreme weather" }
+                    ],
+                    source: "🧪 Source: ICAR Soil Health Card Program • State Agricultural Universities • Nutrient Management Guidelines"
+                }
+            },
+            general: {
+                en: {
+                    message: "I need more specific information to provide accurate guidance.",
+                    actions: [
+                        { type: "yellow", text: "⚠️ Please specify your crop, location, and exact problem" },
+                        { type: "yellow", text: "⚠️ For complex issues, I recommend consulting your nearest KVK expert" }
+                    ],
+                    source: "💡 Tip: More specific questions help me provide better, targeted advice from official sources"
+                }
+            }
+        };
+
+        // Comprehensive language translations
+        const translations = {
+            en: {
+                greeting: "Hello! I am your AI Agricultural Advisor.",
+                help: "I can help you with:",
+                weather_help: "Weather forecasts and farming advisories",
+                crop_help: "Crop care and scientific best practices",
+                pest_help: "Pest control using only approved methods",
+                price_help: "Live market prices and mandi rates",
+                loading: "Searching official databases...",
+                loadingDetail: "Fetching latest data from ICAR, IMD, KVK, and Agmarknet",
+                send: "Send",
+                not_sure: "I am not completely certain about this. Please consult your nearest KVK (Krishi Vigyan Kendra) expert for personalized guidance.",
+                placeholder: "Ask your farming question... (e.g., What pesticide should I use for rice crop?)"
+            },
+            hi: {
+                greeting: "नमस्ते! मैं आपका AI कृषि सलाहकार हूं।",
+                help: "मैं आपकी मदद कर सकता हूं:",
+                weather_help: "मौसम पूर्वानुमान और कृषि सलाह",
+                crop_help: "फसल देखभाल और वैज्ञानिक तरीके",
+                pest_help: "कीट नियंत्रण (केवल अनुमोदित तरीके)",
+                price_help: "लाइव बाजार भाव और मंडी दरें",
+                loading: "आधिकारिक डेटाबेस खोजे जा रहे हैं...",
+                loadingDetail: "ICAR, IMD, KVK, और Agmarknet से नवीनतम जानकारी मिल रही है",
+                send: "भेजें",
+                not_sure: "मुझे इस बारे में पूरा यकीन नहीं है। कृपया व्यक्तिगत मार्गदर्शन के लिए अपने निकटतम KVK विशेषज्ञ से सलाह लें।",
+                placeholder: "अपना कृषि प्रश्न पूछें... (उदाहरण: धान की फसल के लिए कौन सा कीटनाशक इस्तेमाल करूं?)"
+            },
+            ta: {
+                greeting: "வணக்கம்! நான் உங்கள் AI விவசாய ஆலோசகர்.",
+                help: "நான் உங்களுக்கு உதவ முடியும்:",
+                weather_help: "வானிலை முன்னறிவிப்பு மற்றும் விவசாய ஆலோசனைகள்",
+                crop_help: "பயிர் பராமரிப்பு மற்றும் அறிவியல் முறைகள்",
+                pest_help: "பூச்சி கட்டுப்பாடு (அங்கீகரிக்கப்பட்ட முறைகள் மட்டும்)",
+                price_help: "நேரடி சந்தை விலைகள் மற்றும் மண்டி விலைகள்",
+                loading: "அதிகாரப்பூர்வ தரவுத்தளங்கள் தேடப்படுகின்றன...",
+                loadingDetail: "ICAR, IMD, KVK, மற்றும் Agmarknet இலிருந்து சமீபத்திய தகவல்கள் பெறப்படுகின்றன",
+                send: "அனுப்பு",
+                not_sure: "இது பற்றி எனக்கு முழுமையாக உறுதியாக தெரியவில்லை. தனிப்பட்ட வழிகாட்டுதலுக்கு தயவுசெய்து உங்கள் அருகிலுள்ள KVK நிபுணரை அணுகவும்.",
+                placeholder: "உங்கள் விவசாய கேள்வியை கேளுங்கள்... (உதாரணம்: நெல் பயிருக்கு என்ன பூச்சிக்கொல்லி பயன்படுத்த வேண்டும்?)"
+            }
+        };
+
+        let currentLanguage = 'en';
+        
+        // DOM elements
+        const chatContainer = document.getElementById('chatContainer');
+        const messageInput = document.getElementById('messageInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const voiceBtn = document.getElementById('voiceBtn');
+        const languageSelect = document.getElementById('language');
+        const loading = document.getElementById('loading');
+
+        // Event listeners
+        sendBtn.addEventListener('click', sendMessage);
+        messageInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+        languageSelect.addEventListener('change', (e) => {
+            currentLanguage = e.target.value;
+            updateLanguage();
+        });
+
+        // Quick query buttons
+        document.querySelectorAll('.query-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                messageInput.value = btn.dataset.query;
+                sendMessage();
+            });
+        });
+
+        // Voice input (enhanced mock implementation)
+        voiceBtn.addEventListener('click', () => {
+            voiceBtn.style.background = 'linear-gradient(135deg, #f44336, #d32f2f)';
+            voiceBtn.innerHTML = '🎙️';
+            
+            setTimeout(() => {
+                voiceBtn.style.background = 'linear-gradient(135deg, #2196F3, #1976D2)';
+                voiceBtn.innerHTML = '🎤';
+                alert('🎤 Voice input feature coming soon!\n\n• Support for 6+ Indian languages\n• Offline speech recognition\n• Hands-free farming guidance');
+            }, 1500);
+        });
+
+        function sendMessage() {
+            const message = messageInput.value.trim();
+            if (!message) return;
+
+            // Add user message
+            addMessage(message, 'user');
+            
+            // Show loading
+            showLoading();
+            
+            // Clear input
+            messageInput.value = '';
+
+            // Simulate realistic API response time
+            setTimeout(() => {
+                hideLoading();
+                generateResponse(message);
+            }, 2500);
+        }
+
+        function addMessage(message, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+            
+            if (sender === 'user') {
+                messageDiv.innerHTML = `<strong>You:</strong> ${message}`;
+            } else {
+                messageDiv.innerHTML = message;
+            }
+            
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function generateResponse(query) {
+            let response = getResponseForQuery(query);
+            
+            if (!response) {
+                response = responses.general[currentLanguage] || responses.general.en;
+            }
+
+            const botMessageHTML = `
+                <strong>🤖 AI Agricultural Advisor:</strong><br><br>
+                ${response.message}
+                ${response.actions.map(action => 
+                    `<div class="action-card ${action.type}">${action.text}</div>`
+                ).join('')}
+                <div class="source-info">${response.source}</div>
+            `;
+
+            addMessage(botMessageHTML, 'bot');
+        }   

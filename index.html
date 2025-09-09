@@ -1,0 +1,2178 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FarmAI - Smart Farmer Advisory System</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+
+      .phone-container {
+        width: 375px;
+        height: 700px;
+        background: linear-gradient(145deg, #1e1e1e, #2a2a2a);
+        border-radius: 35px;
+        padding: 15px;
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+        position: relative;
+      }
+
+      .screen {
+        width: 100%;
+        height: 100%;
+        background: #fff;
+        border-radius: 25px;
+        overflow: hidden;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .status-bar {
+        background: #000;
+        color: white;
+        padding: 8px 15px;
+        font-size: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .header {
+        background: linear-gradient(135deg, #4caf50, #2e7d32);
+        color: white;
+        padding: 20px 15px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: relative;
+      }
+
+      .header-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .logo {
+        font-size: 24px;
+        font-weight: bold;
+      }
+
+      .user-location {
+        font-size: 11px;
+        opacity: 0.9;
+      }
+
+      .header-right {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .language-btn,
+      .weather-btn {
+        background: rgba(255, 255, 255, 0.2);
+        border: none;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 12px;
+        font-size: 10px;
+        cursor: pointer;
+      }
+
+      .main-container {
+        flex: 1;
+        overflow: hidden;
+        position: relative;
+      }
+
+      .bottom-nav {
+        background: #f8f9fa;
+        border-top: 1px solid #e0e0e0;
+        display: flex;
+        height: 70px;
+      }
+
+      .nav-item {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+      }
+
+      .nav-item.active {
+        background: #e8f5e8;
+        color: #4caf50;
+      }
+
+      .nav-icon {
+        font-size: 20px;
+        margin-bottom: 4px;
+      }
+
+      .nav-label {
+        font-size: 10px;
+        font-weight: 500;
+      }
+
+      .screen-content {
+        flex: 1;
+        padding: 20px 15px;
+        overflow-y: auto; /* Enable vertical scrolling */
+        background: #f8f9fa;
+        height: 100%; /* Ensure it fills available space */
+        max-height: calc(
+          700px - 70px - 56px
+        ); /* phone height - bottom nav - header */
+      }
+
+      .page {
+        display: none;
+        animation: fadeIn 0.3s ease;
+      }
+
+      .page.active {
+        display: block;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Home Page Styles */
+      .welcome-card {
+        background: linear-gradient(135deg, #4caf50, #45a049);
+        color: white;
+        padding: 20px;
+        border-radius: 15px;
+        margin-bottom: 20px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .welcome-card::before {
+        content: "";
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 200%;
+        height: 200%;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="2" fill="rgba(255,255,255,0.1)"/></svg>');
+        animation: float 6s ease-in-out infinite;
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0px) rotate(0deg);
+        }
+        50% {
+          transform: translateY(-20px) rotate(180deg);
+        }
+      }
+
+      .weather-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: rgba(255, 255, 255, 0.1);
+        padding: 15px;
+        border-radius: 10px;
+        margin-bottom: 15px;
+      }
+
+      .quick-actions {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+        margin-bottom: 20px;
+      }
+
+      .action-card {
+        background: white;
+        padding: 20px;
+        border-radius: 15px;
+        text-align: center;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+      }
+
+      .action-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        border-color: #4caf50;
+      }
+
+      .action-icon {
+        font-size: 35px;
+        margin-bottom: 10px;
+        display: block;
+      }
+
+      .action-title {
+        font-size: 14px;
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 5px;
+      }
+
+      .action-desc {
+        font-size: 11px;
+        color: #666;
+        line-height: 1.3;
+      }
+
+      /* Disease Detection Styles */
+      .upload-area {
+        border: 3px dashed #4caf50;
+        border-radius: 15px;
+        padding: 40px 20px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        background: white;
+        margin-bottom: 20px;
+      }
+
+      .upload-area:hover {
+        background: #f8f9fa;
+        border-color: #45a049;
+      }
+
+      .upload-area.dragover {
+        background: #e8f5e8;
+        border-color: #2e7d32;
+      }
+
+      .upload-icon {
+        font-size: 50px;
+        color: #4caf50;
+        margin-bottom: 15px;
+      }
+
+      .recent-scans {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        margin-top: 20px;
+      }
+
+      .scan-item {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 15px 0;
+        border-bottom: 1px solid #f0f0f0;
+        cursor: pointer;
+      }
+
+      .scan-item:last-child {
+        border-bottom: none;
+      }
+
+      .scan-image {
+        width: 50px;
+        height: 50px;
+        background: #f0f0f0;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+      }
+
+      .scan-info {
+        flex: 1;
+      }
+
+      .scan-title {
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 3px;
+      }
+
+      .scan-date {
+        font-size: 11px;
+        color: #999;
+      }
+
+      .scan-status {
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 10px;
+        font-weight: bold;
+      }
+
+      .status-healthy {
+        background: #e8f5e8;
+        color: #4caf50;
+      }
+
+      .status-disease {
+        background: #ffebee;
+        color: #f44336;
+      }
+
+      /* Chat Styles */
+      .chat-container {
+        height: calc(100vh - 300px);
+        display: flex;
+        flex-direction: column;
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+      }
+
+      .chat-messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 20px;
+      }
+
+      .message {
+        margin-bottom: 15px;
+        max-width: 80%;
+        word-wrap: break-word;
+      }
+
+      .message-user {
+        margin-left: auto;
+      }
+
+      .message-bot {
+        margin-right: auto;
+      }
+
+      .message-bubble {
+        padding: 12px 16px;
+        border-radius: 18px;
+        position: relative;
+      }
+
+      .message-user .message-bubble {
+        background: #4caf50;
+        color: white;
+      }
+
+      .message-bot .message-bubble {
+        background: #f1f1f1;
+        color: #333;
+      }
+
+      .message-time {
+        font-size: 10px;
+        opacity: 0.7;
+        margin-top: 5px;
+        text-align: right;
+      }
+
+      .message-bot .message-time {
+        text-align: left;
+      }
+
+      .typing-indicator {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        padding: 12px 16px;
+        background: #f1f1f1;
+        border-radius: 18px;
+        margin-bottom: 15px;
+      }
+
+      .typing-dot {
+        width: 6px;
+        height: 6px;
+        background: #999;
+        border-radius: 50%;
+        animation: typing 1.4s infinite;
+      }
+
+      .typing-dot:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+      .typing-dot:nth-child(3) {
+        animation-delay: 0.4s;
+      }
+
+      @keyframes typing {
+        0%,
+        60%,
+        100% {
+          transform: translateY(0);
+        }
+        30% {
+          transform: translateY(-10px);
+        }
+      }
+
+      .chat-input-area {
+        padding: 15px;
+        background: #fff;
+        border-top: 1px solid #e0e0e0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .chat-input {
+        flex: 1;
+        padding: 12px 16px;
+        border: 1px solid #e0e0e0;
+        border-radius: 25px;
+        outline: none;
+        font-size: 14px;
+      }
+
+      .voice-record-btn,
+      .send-btn {
+        width: 45px;
+        height: 45px;
+        border: none;
+        border-radius: 50%;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        transition: all 0.3s ease;
+      }
+
+      .voice-record-btn {
+        background: #ff5722;
+        color: white;
+      }
+
+      .voice-record-btn.recording {
+        background: #f44336;
+        animation: pulse 1s infinite;
+      }
+
+      @keyframes pulse {
+        0% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.1);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      .send-btn {
+        background: #4caf50;
+        color: white;
+      }
+
+      .send-btn:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+      }
+
+      /* Crops Styles */
+      .filter-tabs {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+        overflow-x: auto;
+        padding-bottom: 5px;
+      }
+
+      .filter-tab {
+        background: white;
+        border: 1px solid #e0e0e0;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: 12px;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: all 0.3s ease;
+      }
+
+      .filter-tab.active {
+        background: #4caf50;
+        color: white;
+        border-color: #4caf50;
+      }
+
+      .crop-card {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 15px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .crop-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+      }
+
+      .crop-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 15px;
+      }
+
+      .crop-icon-large {
+        width: 60px;
+        height: 60px;
+        background: #f8f9fa;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 30px;
+      }
+
+      .crop-details {
+        flex: 1;
+      }
+
+      .crop-name {
+        font-size: 18px;
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 5px;
+      }
+
+      .crop-season {
+        font-size: 12px;
+        color: #666;
+        margin-bottom: 5px;
+      }
+
+      .suitability-score {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .score-bar {
+        flex: 1;
+        height: 6px;
+        background: #e0e0e0;
+        border-radius: 3px;
+        overflow: hidden;
+      }
+
+      .score-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #ff9800, #4caf50);
+        transition: width 0.5s ease;
+      }
+
+      .score-text {
+        font-size: 12px;
+        font-weight: bold;
+        color: #4caf50;
+      }
+
+      .crop-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+        margin-top: 15px;
+      }
+
+      .stat-item {
+        text-align: center;
+      }
+
+      .stat-value {
+        font-size: 16px;
+        font-weight: bold;
+        color: #4caf50;
+        margin-bottom: 3px;
+      }
+
+      .stat-label {
+        font-size: 10px;
+        color: #666;
+      }
+
+      /* Market Styles */
+      .market-summary {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 20px;
+      }
+
+      .price-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+        margin-bottom: 20px;
+      }
+
+      .price-card {
+        background: white;
+        padding: 15px;
+        border-radius: 10px;
+        border-left: 4px solid #4caf50;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+
+      .price-crop {
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 5px;
+      }
+
+      .price-current {
+        font-size: 20px;
+        font-weight: bold;
+        color: #4caf50;
+        margin-bottom: 5px;
+      }
+
+      .price-change {
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .price-up {
+        color: #4caf50;
+      }
+
+      .price-down {
+        color: #f44336;
+      }
+
+      /* Offline Mode Styles */
+      .offline-indicator {
+        background: #ff9800;
+        color: white;
+        padding: 10px;
+        text-align: center;
+        font-size: 12px;
+        display: none;
+      }
+
+      .offline-indicator.show {
+        display: block;
+      }
+
+      /* Loading States */
+      .loading-spinner {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 2px solid #f3f3f3;
+        border-top: 2px solid #4caf50;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Modal Styles */
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+      }
+
+      .modal.show {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .modal-content {
+        background: white;
+        padding: 30px;
+        border-radius: 20px;
+        max-width: 90%;
+        max-height: 80%;
+        overflow-y: auto;
+      }
+
+      .language-text {
+        transition: opacity 0.3s ease;
+      }
+
+      /* Responsive adjustments */
+      @media (max-width: 400px) {
+        .phone-container {
+          width: 100%;
+          height: 100vh;
+          border-radius: 0;
+          padding: 0;
+        }
+
+        .screen {
+          border-radius: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="phone-container">
+      <div class="screen">
+        <!-- Status Bar -->
+        <div class="status-bar">
+          <span>9:41</span>
+          <span>🔋 87% 📶</span>
+        </div>
+
+        <!-- Header -->
+        <div class="header">
+          <div class="header-left">
+            <div class="logo">🌱 FarmAI</div>
+            <div class="user-location">
+              <div
+                class="language-text"
+                data-en="Chennai, Tamil Nadu"
+                data-hi="चेन्नई, तमिलनाडु"
+              >
+                Chennai, Tamil Nadu
+              </div>
+            </div>
+          </div>
+          <div class="header-right">
+            <button class="language-btn" onclick="toggleLanguage()">
+              <span id="lang-indicator">EN</span>
+            </button>
+            <button class="weather-btn" onclick="showWeather()">🌤️ 28°C</button>
+          </div>
+        </div>
+
+        <!-- Offline Indicator -->
+        <div class="offline-indicator" id="offline-indicator">
+          <span
+            class="language-text"
+            data-en="📱 Offline Mode - Limited features available"
+            data-hi="📱 ऑफ़लाइन मोड - सीमित सुविधाएं उपलब्ध"
+            >📱 Offline Mode - Limited features available</span
+          >
+        </div>
+
+        <!-- Main Content Area -->
+        <div class="main-container">
+          <div class="screen-content">
+            <!-- HOME PAGE -->
+            <div id="home-page" class="page active">
+              <div class="welcome-card">
+                <h2 style="margin-bottom: 10px">
+                  <span
+                    class="language-text"
+                    data-en="Good Morning, Farmer!"
+                    data-hi="सुप्रभात, किसान जी!"
+                    >Good Morning, Farmer!</span
+                  >
+                </h2>
+                <div class="weather-info">
+                  <div>
+                    <div style="font-size: 24px; font-weight: bold">28°C</div>
+                    <div style="font-size: 12px">Partly Cloudy</div>
+                  </div>
+                  <div style="text-align: right">
+                    <div style="font-size: 12px">Humidity: 65%</div>
+                    <div style="font-size: 12px">Wind: 15 km/h</div>
+                  </div>
+                </div>
+                <div style="font-size: 14px; opacity: 0.9">
+                  <span
+                    class="language-text"
+                    data-en="Perfect weather for spraying pesticides today!"
+                    data-hi="आज कीटनाशक छिड़काव के लिए उत्तम मौसम!"
+                    >Perfect weather for spraying pesticides today!</span
+                  >
+                </div>
+              </div>
+
+              <div class="quick-actions">
+                <div class="action-card" onclick="switchPage('disease')">
+                  <div class="action-icon">📷</div>
+                  <div class="action-title">
+                    <span
+                      class="language-text"
+                      data-en="Disease Scan"
+                      data-hi="बीमारी जांच"
+                      >Disease Scan</span
+                    >
+                  </div>
+                  <div class="action-desc">
+                    <span
+                      class="language-text"
+                      data-en="Instant plant health analysis"
+                      data-hi="तुरंत पौधे की स्वास्थ्य जांच"
+                      >Instant plant health analysis</span
+                    >
+                  </div>
+                </div>
+
+                <div class="action-card" onclick="switchPage('chat')">
+                  <div class="action-icon">🤖</div>
+                  <div class="action-title">
+                    <span
+                      class="language-text"
+                      data-en="Ask AI Expert"
+                      data-hi="AI विशेषज्ञ से पूछें"
+                      >Ask AI Expert</span
+                    >
+                  </div>
+                  <div class="action-desc">
+                    <span
+                      class="language-text"
+                      data-en="Get farming advice instantly"
+                      data-hi="तुरंत खेती की सलाह पाएं"
+                      >Get farming advice instantly</span
+                    >
+                  </div>
+                </div>
+
+                <div class="action-card" onclick="switchPage('crops')">
+                  <div class="action-icon">🌾</div>
+                  <div class="action-title">
+                    <span
+                      class="language-text"
+                      data-en="Crop Guide"
+                      data-hi="फसल गाइड"
+                      >Crop Guide</span
+                    >
+                  </div>
+                  <div class="action-desc">
+                    <span
+                      class="language-text"
+                      data-en="Find best crops for your land"
+                      data-hi="अपनी जमीन के लिए सर्वोत्तम फसल खोजें"
+                      >Find best crops for your land</span
+                    >
+                  </div>
+                </div>
+
+                <div class="action-card" onclick="switchPage('market')">
+                  <div class="action-icon">💰</div>
+                  <div class="action-title">
+                    <span
+                      class="language-text"
+                      data-en="Market Prices"
+                      data-hi="बाजार भाव"
+                      >Market Prices</span
+                    >
+                  </div>
+                  <div class="action-desc">
+                    <span
+                      class="language-text"
+                      data-en="Live crop prices & buyers"
+                      data-hi="लाइव फसल दाम और खरीदार"
+                      >Live crop prices & buyers</span
+                    >
+                  </div>
+                </div>
+              </div>
+
+              <div
+                style="background: white; border-radius: 15px; padding: 20px"
+              >
+                <h3 style="margin-bottom: 15px; color: #333">
+                  <span
+                    class="language-text"
+                    data-en="📊 Your Farm Dashboard"
+                    data-hi="📊 आपका फार्म डैशबोर्ड"
+                    >📊 Your Farm Dashboard</span
+                  >
+                </h3>
+                <div
+                  style="
+                    display: grid;
+                    grid-template-columns: repeat(2, 1fr);
+                    gap: 15px;
+                  "
+                >
+                  <div
+                    style="
+                      text-align: center;
+                      padding: 15px;
+                      background: #f8f9fa;
+                      border-radius: 10px;
+                    "
+                  >
+                    <div
+                      style="font-size: 20px; font-weight: bold; color: #4caf50"
+                    >
+                      5.2
+                    </div>
+                    <div style="font-size: 12px; color: #666">Acres Farmed</div>
+                  </div>
+                  <div
+                    style="
+                      text-align: center;
+                      padding: 15px;
+                      background: #f8f9fa;
+                      border-radius: 10px;
+                    "
+                  >
+                    <div
+                      style="font-size: 20px; font-weight: bold; color: #4caf50"
+                    >
+                      12
+                    </div>
+                    <div style="font-size: 12px; color: #666">
+                      Scans This Month
+                    </div>
+                  </div>
+                  <div
+                    style="
+                      text-align: center;
+                      padding: 15px;
+                      background: #f8f9fa;
+                      border-radius: 10px;
+                    "
+                  >
+                    <div
+                      style="font-size: 20px; font-weight: bold; color: #4caf50"
+                    >
+                      ₹2.3L
+                    </div>
+                    <div style="font-size: 12px; color: #666">
+                      Expected Income
+                    </div>
+                  </div>
+                  <div
+                    style="
+                      text-align: center;
+                      padding: 15px;
+                      background: #f8f9fa;
+                      border-radius: 10px;
+                    "
+                  >
+                    <div
+                      style="font-size: 20px; font-weight: bold; color: #4caf50"
+                    >
+                      85%
+                    </div>
+                    <div style="font-size: 12px; color: #666">Crop Health</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- DISEASE DETECTION PAGE -->
+            <div id="disease-page" class="page">
+              <div
+                class="upload-area"
+                onclick="simulateImageUpload()"
+                ondrop="handleDrop(event)"
+                ondragover="handleDragOver(event)"
+              >
+                <div class="upload-icon">📷</div>
+                <div
+                  style="
+                    font-size: 16px;
+                    font-weight: bold;
+                    margin-bottom: 10px;
+                    color: #333;
+                  "
+                >
+                  <span
+                    class="language-text"
+                    data-en="Scan Plant Disease"
+                    data-hi="पौधे की बीमारी स्कैन करें"
+                    >Scan Plant Disease</span
+                  >
+                </div>
+                <div style="font-size: 12px; color: #666; margin-bottom: 15px">
+                  <span
+                    class="language-text"
+                    data-en="Tap to take photo or drag image here"
+                    data-hi="तस्वीर लेने के लिए टैप करें या यहाँ छवि खींचें"
+                    >Tap to take photo or drag image here</span
+                  >
+                </div>
+                <div style="display: flex; gap: 10px; justify-content: center">
+                  <button
+                    style="
+                      background: #4caf50;
+                      color: white;
+                      border: none;
+                      padding: 8px 16px;
+                      border-radius: 20px;
+                      font-size: 12px;
+                      cursor: pointer;
+                    "
+                  >
+                    📷
+                    <span class="language-text" data-en="Camera" data-hi="कैमरा"
+                      >Camera</span
+                    >
+                  </button>
+                  <button
+                    style="
+                      background: #2196f3;
+                      color: white;
+                      border: none;
+                      padding: 8px 16px;
+                      border-radius: 20px;
+                      font-size: 12px;
+                      cursor: pointer;
+                    "
+                  >
+                    🖼️
+                    <span
+                      class="language-text"
+                      data-en="Gallery"
+                      data-hi="गैलरी"
+                      >Gallery</span
+                    >
+                  </button>
+                </div>
+              </div>
+
+              <div id="scan-result" style="display: none"></div>
+
+              <div class="recent-scans">
+                <h3 style="margin-bottom: 15px; color: #333">
+                  <span
+                    class="language-text"
+                    data-en="🕒 Recent Scans"
+                    data-hi="🕒 हाल की स्कैन"
+                    >🕒 Recent Scans</span
+                  >
+                </h3>
+
+                <div
+                  class="scan-item"
+                  onclick="showScanDetail('tomato-blight')"
+                >
+                  <div class="scan-image">🍅</div>
+                  <div class="scan-info">
+                    <div class="scan-title">Tomato - Late Blight</div>
+                    <div class="scan-date">2 hours ago</div>
+                  </div>
+                  <div class="scan-status status-disease">Disease</div>
+                </div>
+
+                <div
+                  class="scan-item"
+                  onclick="showScanDetail('wheat-healthy')"
+                >
+                  <div class="scan-image">🌾</div>
+                  <div class="scan-info">
+                    <div class="scan-title">Wheat - Healthy</div>
+                    <div class="scan-date">Yesterday</div>
+                  </div>
+                  <div class="scan-status status-healthy">Healthy</div>
+                </div>
+
+                <div class="scan-item" onclick="showScanDetail('rice-blast')">
+                  <div class="scan-image">🌾</div>
+                  <div class="scan-info">
+                    <div class="scan-title">Rice - Blast Disease</div>
+                    <div class="scan-date">3 days ago</div>
+                  </div>
+                  <div class="scan-status status-disease">Disease</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- CHAT PAGE -->
+            <div id="chat-page" class="page">
+              <div class="chat-container">
+                <div class="chat-messages" id="chat-messages">
+                  <div class="message message-bot">
+                    <div class="message-bubble">
+                      <span
+                        class="language-text"
+                        data-en="🌱 Namaste! I'm your AI farming assistant. I can help you with crop diseases, fertilizers, weather advice, and market information. How can I assist you today?"
+                        data-hi="🌱 नमस्ते! मैं आपका AI कृषि सहायक हूँ। मैं आपकी फसल की बीमारियों, उर्वरकों, मौसम की सलाह और बाज़ार की जानकारी में मदद कर सकता हूँ। आज मैं आपकी कैसे सहायता कर सकता हूँ?"
+                        >🌱 Namaste! I'm your AI farming assistant. I can help
+                        you with crop diseases, fertilizers, weather advice, and
+                        market information. How can I assist you today?</span
+                      >
+                    </div>
+                    <div class="message-time">9:30 AM</div>
+                  </div>
+                </div>
+
+                <div class="chat-input-area">
+                  <input
+                    type="text"
+                    class="chat-input"
+                    id="chat-input"
+                    placeholder="Type your farming question..."
+                  />
+                  <button
+                    class="voice-record-btn"
+                    id="voice-btn"
+                    onclick="toggleVoiceRecording()"
+                  >
+                    🎤
+                  </button>
+                  <button
+                    class="send-btn"
+                    id="send-btn"
+                    onclick="sendChatMessage()"
+                  >
+                    📤
+                  </button>
+                </div>
+              </div>
+
+              <!-- Quick Question Buttons -->
+              <div
+                style="
+                  padding: 15px;
+                  background: white;
+                  margin-top: 15px;
+                  border-radius: 15px;
+                "
+              >
+                <div
+                  style="
+                    font-size: 14px;
+                    font-weight: bold;
+                    margin-bottom: 10px;
+                    color: #333;
+                  "
+                >
+                  <span
+                    class="language-text"
+                    data-en="💡 Quick Questions"
+                    data-hi="💡 त्वरित प्रश्न"
+                    >💡 Quick Questions</span
+                  >
+                </div>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px">
+                  <button
+                    class="filter-tab"
+                    onclick="askQuickQuestion('fertilizer')"
+                  >
+                    <span
+                      class="language-text"
+                      data-en="Best fertilizer for rice?"
+                      data-hi="चावल के लिए सबसे अच्छा उर्वरक?"
+                      >Best fertilizer for rice?</span
+                    >
+                  </button>
+                  <button class="filter-tab" onclick="askQuickQuestion('pest')">
+                    <span
+                      class="language-text"
+                      data-en="How to control pests?"
+                      data-hi="कीटों को कैसे नियंत्रित करें?"
+                      >How to control pests?</span
+                    >
+                  </button>
+                  <button
+                    class="filter-tab"
+                    onclick="askQuickQuestion('weather')"
+                  >
+                    <span
+                      class="language-text"
+                      data-en="When to harvest?"
+                      data-hi="कटाई कब करें?"
+                      >When to harvest?</span
+                    >
+                  </button>
+                  <button
+                    class="filter-tab"
+                    onclick="askQuickQuestion('irrigation')"
+                  >
+                    <span
+                      class="language-text"
+                      data-en="Irrigation schedule?"
+                      data-hi="सिंचाई अनुसूची?"
+                      >Irrigation schedule?</span
+                    >
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- CROPS PAGE -->
+            <div id="crops-page" class="page">
+              <div class="filter-tabs">
+                <div class="filter-tab active" onclick="filterCrops('all')">
+                  <span class="language-text" data-en="All" data-hi="सभी"
+                    >All</span
+                  >
+                </div>
+                <div class="filter-tab" onclick="filterCrops('kharif')">
+                  <span class="language-text" data-en="Kharif" data-hi="खरीफ"
+                    >Kharif</span
+                  >
+                </div>
+                <div class="filter-tab" onclick="filterCrops('rabi')">
+                  <span class="language-text" data-en="Rabi" data-hi="रबी"
+                    >Rabi</span
+                  >
+                </div>
+                <div class="filter-tab" onclick="filterCrops('cash')">
+                  <span
+                    class="language-text"
+                    data-en="Cash Crops"
+                    data-hi="नकदी फसल"
+                    >Cash Crops</span
+                  >
+                </div>
+              </div>
+
+              <div id="crops-container">
+                <div
+                  class="crop-card"
+                  data-season="kharif"
+                  onclick="showCropDetails('rice')"
+                >
+                  <div class="crop-header">
+                    <div class="crop-icon-large">🌾</div>
+                    <div class="crop-details">
+                      <div class="crop-name">Rice (Basmati)</div>
+                      <div class="crop-season">Kharif Season • Jun - Nov</div>
+                      <div class="suitability-score">
+                        <div class="score-bar">
+                          <div class="score-fill" style="width: 92%"></div>
+                        </div>
+                        <div class="score-text">92% Match</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="crop-stats">
+                    <div class="stat-item">
+                      <div class="stat-value">₹2,100</div>
+                      <div class="stat-label">Price/Quintal</div>
+                    </div>
+                    <div class="stat-item">
+                      <div class="stat-value">25 Qt</div>
+                      <div class="stat-label">Expected Yield</div>
+                    </div>
+                    <div class="stat-item">
+                      <div class="stat-value">120</div>
+                      <div class="stat-label">Days to Harvest</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div
+                  class="crop-card"
+                  data-season="rabi"
+                  onclick="showCropDetails('wheat')"
+                >
+                  <div class="crop-header">
+                    <div class="crop-icon-large">🌾</div>
+                    <div class="crop-details">
+                      <div class="crop-name">Wheat (HD-2967)</div>
+                      <div class="crop-season">Rabi Season • Nov - Apr</div>
+                      <div class="suitability-score">
+                        <div class="score-bar">
+                          <div class="score-fill" style="width: 89%"></div>
+                        </div>
+                        <div class="score-text">89% Match</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="crop-stats">
+                    <div class="stat-item">
+                      <div class="stat-value">₹2,015</div>
+                      <div class="stat-label">Price/Quintal</div>
+                    </div>
+                    <div class="stat-item">
+                      <div class="stat-value">40 Qt</div>
+                      <div class="stat-label">Expected Yield</div>
+                    </div>
+                    <div class="stat-item">
+                      <div class="stat-value">150</div>
+                      <div class="stat-label">Days to Harvest</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div
+                  class="crop-card"
+                  data-season="cash"
+                  onclick="showCropDetails('cotton')"
+                >
+                  <div class="crop-header">
+                    <div class="crop-icon-large">🌸</div>
+                    <div class="crop-details">
+                      <div class="crop-name">Cotton (BT)</div>
+                      <div class="crop-season">Cash Crop • May - Dec</div>
+                      <div class="suitability-score">
+                        <div class="score-bar">
+                          <div class="score-fill" style="width: 76%"></div>
+                        </div>
+                        <div class="score-text">76% Match</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="crop-stats">
+                    <div class="stat-item">
+                      <div class="stat-value">₹5,500</div>
+                      <div class="stat-label">Price/Quintal</div>
+                    </div>
+                    <div class="stat-item">
+                      <div class="stat-value">15 Qt</div>
+                      <div class="stat-label">Expected Yield</div>
+                    </div>
+                    <div class="stat-item">
+                      <div class="stat-value">180</div>
+                      <div class="stat-label">Days to Harvest</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div
+                  class="crop-card"
+                  data-season="kharif"
+                  onclick="showCropDetails('sugarcane')"
+                >
+                  <div class="crop-header">
+                    <div class="crop-icon-large">🎋</div>
+                    <div class="crop-details">
+                      <div class="crop-name">Sugarcane</div>
+                      <div class="crop-season">Kharif Season • Feb - Dec</div>
+                      <div class="suitability-score">
+                        <div class="score-bar">
+                          <div class="score-fill" style="width: 84%"></div>
+                        </div>
+                        <div class="score-text">84% Match</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="crop-stats">
+                    <div class="stat-item">
+                      <div class="stat-value">₹280</div>
+                      <div class="stat-label">Price/Quintal</div>
+                    </div>
+                    <div class="stat-item">
+                      <div class="stat-value">800 Qt</div>
+                      <div class="stat-label">Expected Yield</div>
+                    </div>
+                    <div class="stat-item">
+                      <div class="stat-value">365</div>
+                      <div class="stat-label">Days to Harvest</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- MARKET PAGE -->
+            <div id="market-page" class="page">
+              <div class="market-summary">
+                <h3 style="margin-bottom: 15px; color: #333">
+                  <span
+                    class="language-text"
+                    data-en="📊 Today's Market Summary"
+                    data-hi="📊 आज का बाजार सारांश"
+                    >📊 Today's Market Summary</span
+                  >
+                </h3>
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    background: #f8f9fa;
+                    padding: 15px;
+                    border-radius: 10px;
+                  "
+                >
+                  <div>
+                    <div style="font-size: 12px; color: #666">Market Trend</div>
+                    <div
+                      style="font-size: 16px; font-weight: bold; color: #4caf50"
+                    >
+                      📈 Bullish
+                    </div>
+                  </div>
+                  <div style="text-align: right">
+                    <div style="font-size: 12px; color: #666">
+                      Active Traders
+                    </div>
+                    <div
+                      style="font-size: 16px; font-weight: bold; color: #333"
+                    >
+                      2,847
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="price-grid">
+                <div class="price-card">
+                  <div class="price-crop">🌾 Wheat</div>
+                  <div class="price-current">₹2,015</div>
+                  <div class="price-change price-up">⬆️ +₹25 (1.25%)</div>
+                </div>
+
+                <div class="price-card">
+                  <div class="price-crop">🌾 Rice</div>
+                  <div class="price-current">₹2,100</div>
+                  <div class="price-change price-up">⬆️ +₹50 (2.44%)</div>
+                </div>
+
+                <div class="price-card">
+                  <div class="price-crop">🌽 Maize</div>
+                  <div class="price-current">₹1,850</div>
+                  <div class="price-change price-down">⬇️ -₹15 (0.80%)</div>
+                </div>
+
+                <div class="price-card">
+                  <div class="price-crop">🌸 Cotton</div>
+                  <div class="price-current">₹5,500</div>
+                  <div class="price-change price-up">⬆️ +₹100 (1.85%)</div>
+                </div>
+              </div>
+
+              <!-- Buyers/Sellers Section -->
+              <div
+                style="
+                  background: white;
+                  border-radius: 15px;
+                  padding: 20px;
+                  margin-bottom: 20px;
+                "
+              >
+                <div
+                  style="
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    margin-bottom: 15px;
+                  "
+                >
+                  <h3 style="color: #333">
+                    <span
+                      class="language-text"
+                      data-en="🤝 Nearby Buyers"
+                      data-hi="🤝 नजदीकी खरीदार"
+                      >🤝 Nearby Buyers</span
+                    >
+                  </h3>
+                  <button
+                    style="
+                      background: #4caf50;
+                      color: white;
+                      border: none;
+                      padding: 8px 16px;
+                      border-radius: 20px;
+                      font-size: 12px;
+                      cursor: pointer;
+                    "
+                  >
+                    <span
+                      class="language-text"
+                      data-en="+ Add Listing"
+                      data-hi="+ लिस्टिंग जोड़ें"
+                      >+ Add Listing</span
+                    >
+                  </button>
+                </div>
+
+                <div class="scan-item">
+                  <div class="scan-image">🏪</div>
+                  <div class="scan-info">
+                    <div class="scan-title">Krishnan Traders</div>
+                    <div class="scan-date">
+                      Buying Wheat @ ₹2,020/Qt • 5km away
+                    </div>
+                  </div>
+                  <button
+                    style="
+                      background: #4caf50;
+                      color: white;
+                      border: none;
+                      padding: 5px 15px;
+                      border-radius: 15px;
+                      font-size: 11px;
+                    "
+                  >
+                    Call
+                  </button>
+                </div>
+
+                <div class="scan-item">
+                  <div class="scan-image">🏪</div>
+                  <div class="scan-info">
+                    <div class="scan-title">Agri Mart Ltd</div>
+                    <div class="scan-date">
+                      Buying Rice @ ₹2,110/Qt • 8km away
+                    </div>
+                  </div>
+                  <button
+                    style="
+                      background: #4caf50;
+                      color: white;
+                      border: none;
+                      padding: 5px 15px;
+                      border-radius: 15px;
+                      font-size: 11px;
+                    "
+                  >
+                    Call
+                  </button>
+                </div>
+
+                <div class="scan-item">
+                  <div class="scan-image">🚛</div>
+                  <div class="scan-info">
+                    <div class="scan-title">Transport Services</div>
+                    <div class="scan-date">Door-to-door delivery • ₹50/Qt</div>
+                  </div>
+                  <button
+                    style="
+                      background: #2196f3;
+                      color: white;
+                      border: none;
+                      padding: 5px 15px;
+                      border-radius: 15px;
+                      font-size: 11px;
+                    "
+                  >
+                    Book
+                  </button>
+                </div>
+              </div>
+
+              <!-- E-commerce Section -->
+              <div
+                style="background: white; border-radius: 15px; padding: 20px"
+              >
+                <h3 style="margin-bottom: 15px; color: #333">
+                  <span
+                    class="language-text"
+                    data-en="🛒 Agri Store"
+                    data-hi="🛒 कृषि स्टोर"
+                    >🛒 Agri Store</span
+                  >
+                </h3>
+
+                <div
+                  style="
+                    display: grid;
+                    grid-template-columns: repeat(2, 1fr);
+                    gap: 15px;
+                  "
+                >
+                  <div
+                    style="
+                      border: 1px solid #e0e0e0;
+                      border-radius: 10px;
+                      padding: 15px;
+                      text-align: center;
+                      cursor: pointer;
+                    "
+                  >
+                    <div style="font-size: 30px; margin-bottom: 10px">🌱</div>
+                    <div
+                      style="
+                        font-size: 14px;
+                        font-weight: bold;
+                        margin-bottom: 5px;
+                      "
+                    >
+                      Seeds
+                    </div>
+                    <div style="font-size: 12px; color: #4caf50">
+                      From ₹50/kg
+                    </div>
+                  </div>
+
+                  <div
+                    style="
+                      border: 1px solid #e0e0e0;
+                      border-radius: 10px;
+                      padding: 15px;
+                      text-align: center;
+                      cursor: pointer;
+                    "
+                  >
+                    <div style="font-size: 30px; margin-bottom: 10px">💊</div>
+                    <div
+                      style="
+                        font-size: 14px;
+                        font-weight: bold;
+                        margin-bottom: 5px;
+                      "
+                    >
+                      Fertilizers
+                    </div>
+                    <div style="font-size: 12px; color: #4caf50">
+                      From ₹400/bag
+                    </div>
+                  </div>
+
+                  <div
+                    style="
+                      border: 1px solid #e0e0e0;
+                      border-radius: 10px;
+                      padding: 15px;
+                      text-align: center;
+                      cursor: pointer;
+                    "
+                  >
+                    <div style="font-size: 30px; margin-bottom: 10px">🚜</div>
+                    <div
+                      style="
+                        font-size: 14px;
+                        font-weight: bold;
+                        margin-bottom: 5px;
+                      "
+                    >
+                      Equipment
+                    </div>
+                    <div style="font-size: 12px; color: #4caf50">Rent/Buy</div>
+                  </div>
+
+                  <div
+                    style="
+                      border: 1px solid #e0e0e0;
+                      border-radius: 10px;
+                      padding: 15px;
+                      text-align: center;
+                      cursor: pointer;
+                    "
+                  >
+                    <div style="font-size: 30px; margin-bottom: 10px">🔬</div>
+                    <div
+                      style="
+                        font-size: 14px;
+                        font-weight: bold;
+                        margin-bottom: 5px;
+                      "
+                    >
+                      Soil Test
+                    </div>
+                    <div style="font-size: 12px; color: #4caf50">₹200/test</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Navigation -->
+        <div class="bottom-nav">
+          <div class="nav-item active" onclick="switchPage('home')">
+            <div class="nav-icon">🏠</div>
+            <div class="nav-label">
+              <span class="language-text" data-en="Home" data-hi="होम"
+                >Home</span
+              >
+            </div>
+          </div>
+          <div class="nav-item" onclick="switchPage('disease')">
+            <div class="nav-icon">📷</div>
+            <div class="nav-label">
+              <span class="language-text" data-en="Scan" data-hi="स्कैन"
+                >Scan</span
+              >
+            </div>
+          </div>
+          <div class="nav-item" onclick="switchPage('chat')">
+            <div class="nav-icon">💬</div>
+            <div class="nav-label">
+              <span class="language-text" data-en="Chat" data-hi="चैट"
+                >Chat</span
+              >
+            </div>
+          </div>
+          <div class="nav-item" onclick="switchPage('crops')">
+            <div class="nav-icon">🌾</div>
+            <div class="nav-label">
+              <span class="language-text" data-en="Crops" data-hi="फसल"
+                >Crops</span
+              >
+            </div>
+          </div>
+          <div class="nav-item" onclick="switchPage('market')">
+            <div class="nav-icon">💰</div>
+            <div class="nav-label">
+              <span class="language-text" data-en="Market" data-hi="बाज़ार"
+                >Market</span
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal" id="scan-detail-modal">
+      <div class="modal-content">
+        <div id="scan-detail-content"></div>
+        <button
+          onclick="closeModal('scan-detail-modal')"
+          style="
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            margin-top: 20px;
+            cursor: pointer;
+          "
+        >
+          Close
+        </button>
+      </div>
+    </div>
+
+    <script>
+      let currentLanguage = "en";
+      let currentPage = "home";
+      let isRecording = false;
+      let chatHistory = [];
+
+      // Language Toggle
+      function toggleLanguage() {
+        currentLanguage = currentLanguage === "en" ? "hi" : "en";
+        document.getElementById("lang-indicator").textContent =
+          currentLanguage.toUpperCase();
+
+        document.querySelectorAll(".language-text").forEach((element) => {
+          const text = element.getAttribute(`data-${currentLanguage}`);
+          if (text) {
+            element.textContent = text;
+          }
+        });
+
+        // Update chat input placeholder
+        const chatInput = document.getElementById("chat-input");
+        if (chatInput) {
+          chatInput.placeholder =
+            currentLanguage === "en"
+              ? "Type your farming question..."
+              : "अपना कृषि प्रश्न टाइप करें...";
+        }
+      }
+
+      // Page Navigation
+      function switchPage(page) {
+        // Hide all pages
+        document
+          .querySelectorAll(".page")
+          .forEach((p) => p.classList.remove("active"));
+
+        // Remove active class from nav items
+        document
+          .querySelectorAll(".nav-item")
+          .forEach((item) => item.classList.remove("active"));
+
+        // Show selected page
+        document.getElementById(page + "-page").classList.add("active");
+
+        // Activate nav item
+        event.target.closest(".nav-item").classList.add("active");
+
+        currentPage = page;
+
+        // Special actions for specific pages
+        if (page === "chat" && chatHistory.length === 0) {
+          // Initialize chat with welcome message
+          setTimeout(() => {
+            const welcomeMessages = {
+              en: "Hello! I can help you with:\n• Disease diagnosis\n• Fertilizer recommendations\n• Weather alerts\n• Market prices\n• Crop planning\n\nWhat would you like to know?",
+              hi: "नमस्ते! मैं आपकी इन चीजों में मदद कर सकता हूं:\n• बीमारी निदान\n• उर्वरक सुझाव\n• मौसम अलर्ट\n• बाज़ार के दाम\n• फसल योजना\n\nआप क्या जानना चाहते हैं?",
+            };
+
+            addChatMessage(welcomeMessages[currentLanguage], "bot");
+          }, 500);
+        }
+      }
+
+      // Disease Detection
+      function simulateImageUpload() {
+        const resultDiv = document.getElementById("scan-result");
+        resultDiv.style.display = "block";
+        resultDiv.innerHTML = `
+                <div style="background: white; border-radius: 15px; padding: 20px; text-align: center;">
+                    <div class="loading-spinner" style="margin: 20px auto;"></div>
+                    <p style="margin: 15px 0; color: #666;">
+                        <span class="language-text" data-en="Analyzing image with AI..." data-hi="AI के साथ छवि का विश्लेषण कर रहे हैं...">Analyzing image with AI...</span>
+                    </p>
+                </div>
+            `;
+
+        // Update language for new content
+        toggleLanguageForNewContent();
+
+        setTimeout(() => {
+          const diseases = [
+            {
+              name: "Late Blight",
+              crop: "Tomato",
+              confidence: "94%",
+              severity: "High",
+              treatment:
+                "Apply copper-based fungicide immediately. Remove affected leaves and destroy them. Ensure good air circulation.",
+              prevention:
+                "Use resistant varieties, avoid overhead watering, maintain proper plant spacing.",
+              icon: "🍅",
+            },
+            {
+              name: "Leaf Spot",
+              crop: "Rice",
+              confidence: "87%",
+              severity: "Medium",
+              treatment:
+                "Spray Propiconazole @ 1ml/L water. Apply during evening hours.",
+              prevention:
+                "Use certified seeds, maintain field hygiene, proper drainage.",
+              icon: "🌾",
+            },
+          ];
+
+          const disease = diseases[Math.floor(Math.random() * diseases.length)];
+
+          resultDiv.innerHTML = `
+                    <div style="background: white; border-radius: 15px; padding: 20px;">
+                        <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
+                            <div style="font-size: 40px;">${disease.icon}</div>
+                            <div>
+                                <h3 style="color: #d32f2f; margin-bottom: 5px;">🦠 ${
+                                  disease.name
+                                } Detected</h3>
+                                <p style="color: #666; font-size: 14px;">${
+                                  disease.crop
+                                } • Confidence: ${disease.confidence}</p>
+                            </div>
+                        </div>
+                        
+                        <div style="background: ${
+                          disease.severity === "High" ? "#ffebee" : "#fff3e0"
+                        }; padding: 15px; border-radius: 10px; margin-bottom: 15px;">
+                            <strong style="color: ${
+                              disease.severity === "High"
+                                ? "#d32f2f"
+                                : "#f57c00"
+                            };">Severity: ${disease.severity}</strong>
+                        </div>
+
+                        <div style="margin-bottom: 20px;">
+                            <h4 style="color: #333; margin-bottom: 10px;">💊 Treatment:</h4>
+                            <p style="color: #666; line-height: 1.4; font-size: 14px;">${
+                              disease.treatment
+                            }</p>
+                        </div>
+
+                        <div style="margin-bottom: 20px;">
+                            <h4 style="color: #333; margin-bottom: 10px;">🛡️ Prevention:</h4>
+                            <p style="color: #666; line-height: 1.4; font-size: 14px;">${
+                              disease.prevention
+                            }</p>
+                        </div>
+
+                        <div style="display: flex; gap: 10px;">
+                            <button onclick="contactExpert()" style="flex: 1; background: #4CAF50; color: white; border: none; padding: 12px; border-radius: 25px; cursor: pointer;">
+                                📞 Contact Expert
+                            </button>
+                            <button onclick="buyTreatment()" style="flex: 1; background: #2196F3; color: white; border: none; padding: 12px; border-radius: 25px; cursor: pointer;">
+                                🛒 Buy Treatment
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+          // Add to recent scans
+          addToRecentScans(disease);
+        }, 3000);
+      }
+
+      function addToRecentScans(disease) {
+        // This would normally save to database
+        console.log("Added to recent scans:", disease);
+      }
+
+      function handleDragOver(event) {
+        event.preventDefault();
+        event.target.closest(".upload-area").classList.add("dragover");
+      }
+
+      function handleDrop(event) {
+        event.preventDefault();
+        event.target.closest(".upload-area").classList.remove("dragover");
+        simulateImageUpload();
+      }
+
+      // Chat Functionality
+      function sendChatMessage() {
+        const input = document.getElementById("chat-input");
+        const message = input.value.trim();
+
+        if (!message) return;
+
+        addChatMessage(message, "user");
+        input.value = "";
+
+        // Show typing indicator
+        showTypingIndicator();
+
+        // Simulate AI response
+        setTimeout(() => {
+          hideTypingIndicator();
+
+          const responses = getAIResponse(message);
+          addChatMessage(responses[currentLanguage], "bot");
+        }, 1500 + Math.random() * 2000);
+      }
+
+      function addChatMessage(message, sender) {
+        const messagesContainer = document.getElementById("chat-messages");
+        const messageDiv = document.createElement("div");
+        messageDiv.className = `message message-${sender}`;
+
+        const now = new Date();
+        const timeString = now.toLocaleTimeString("en-IN", {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+
+        messageDiv.innerHTML = `
+                <div class="message-bubble">${message}</div>
+                <div class="message-time">${timeString}</div>
+            `;
+
+        messagesContainer.appendChild(messageDiv);
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        chatHistory.push({ sender, message, time: timeString });
+      }
+      function showTypingIndicator() {
+        const messagesContainer = document.getElementById("chat-messages");
+        const typingDiv = document.createElement("div");
+        typingDiv.id = "typing-indicator";
+        typingDiv.className = "message message-bot";
+        typingDiv.innerHTML = `
+                <div class="message-bubble">
+                    <div class="loading-spinner" style="width: 20px; height: 20px;"></div>
+                </div>
+            `;
+        messagesContainer.appendChild(typingDiv);
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+      }
+
+      function hideTypingIndicator() {
+        const typingDiv = document.getElementById("typing-indicator");
+        if (typingDiv) {
+          typingDiv.remove();
+        }
+      }
+
+      function getAIResponse(userMessage) {
+        const lowerMessage = userMessage.toLowerCase();
+        if (lowerMessage.includes("disease")) {
+          return {
+            en: "To diagnose a disease, please upload a clear image of the affected plant part.",
+            hi: "बीमारी का निदान करने के लिए, कृपया प्रभावित पौधे के हिस्से की एक स्पष्ट छवि अपलोड करें।",
+          };
+        } else if (lowerMessage.includes("fertilizer")) {
+          return {
+            en: "For fertilizer recommendations, please provide details about your soil type and crop.",
+            hi: "उर्वरक सुझाव के लिए, कृपया अपनी मिट्टी के प्रकार और फसल के बारे में विवरण प्रदान करें।",
+          };
+        } else if (lowerMessage.includes("weather")) {
+          return {
+            en: "The weather forecast for your area shows sunny conditions for the next 5 days with temperatures around 30°C.",
+            hi: "आपके क्षेत्र के लिए मौसम पूर्वानुमान अगले 5 दिनों के लिए धूप वाला है और तापमान लगभग 30°C है।",
+          };
+        } else if (lowerMessage.includes("market price")) {
+          return {
+            en: "Current market prices are:\n• Wheat: ₹2,015/Qt\n• Rice: ₹2,100/Qt\n• Cotton: ₹5,500/Qt",
+            hi: "वर्तमान बाजार मूल्य हैं:\n• गेहूं: ₹2,015/क्विंटल\n• चावल: ₹2,100/क्विंटल\n• कपास: ₹5,500/क्विंटल",
+          };
+        } else if (lowerMessage.includes("crop planning")) {
+          return {
+            en: "Based on your location and season, I recommend considering Kharif crops like Rice or Maize.",
+            hi: "आपके स्थान और मौसम के आधार पर, मैं खरीफ फसलों जैसे चावल या मक्का पर विचार करने की सलाह देता हूं।",
+          };
+        } else {
+          return {
+            en: "I'm here to help with farming-related questions. Could you please specify your query?",
+            hi: "मैं कृषि से संबंधित प्रश्नों में मदद करने के लिए यहां हूं। क्या आप कृपया अपना प्रश्न स्पष्ट कर सकते हैं?",
+          };
+        }
+      }
+      function toggleVoiceInput() {
+        if (isRecording) {
+          stopVoiceInput();
+        } else {
+          startVoiceInput();
+        }
+      }
+
+      function startVoiceInput() {
+        if (!("webkitSpeechRecognition" in window)) {
+          alert(
+            "Your browser does not support speech recognition. Please use Chrome."
+          );
+          return;
+        }
+
+        const recognition = new webkitSpeechRecognition();
+        recognition.lang = currentLanguage === "en" ? "en-IN" : "hi-IN";
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+
+        recognition.onstart = () => {
+          isRecording = true;
+          document.getElementById("voice-btn").style.background = "#d32f2f";
+        };
+
+        recognition.onresult = (event) => {
+          const transcript = event.results[0][0].transcript;
+          document.getElementById("chat-input").value = transcript;
+          document.getElementById("chat-input").focus();
+          sendMessage();
+        };
+      }
+      function stopVoiceInput() {
+        isRecording = false;
+        document.getElementById("voice-btn").style.background = "#4CAF50";
+      }
+      // Crop Recommendations
+      function showCropDetails(crop) {
+        const cropDetails = {
+          rice: {
+            name: "Rice (Basmati)",
+            season: "Kharif Season • Jun - Nov",
+            suitability: "92%",
+            price: "₹2,100",
+            yield: "25 Qt",
+            harvestTime: "120 days",
+            icon: "🌾",
+            description:
+              "Basmati rice is a long-grain variety known for its fragrance and flavor. It thrives in well-drained, fertile soils with good water retention. Ideal for regions with moderate to high rainfall during the growing season.",
+            tips: "Ensure proper water management and avoid waterlogging. Use recommended fertilizers and monitor for pests like rice blast and brown planthopper.",
+          },
+          wheat: {
+            name: "Wheat (HD-2967)",
+            season: "Rabi Season • Nov - Apr",
+            suitability: "89%",
+            price: "₹2,015",
+            yield: "40 Qt",
+            harvestTime: "150 days",
+            icon: "🌾",
+            description:
+              "HD-2967 is a high-yielding wheat variety suitable for diverse agro-climatic conditions. It requires well-drained loamy soils and benefits from cool temperatures during its growth period.",
+            tips: "Maintain soil fertility with balanced fertilization. Monitor for diseases like rust and powdery mildew, and practice crop rotation to improve soil health.",
+          },
+          cotton: {
+            name: "Cotton (BT)",
+            season: "Cash Crop • May - Dec",
+            suitability: "76%",
+            price: "₹5,500",
+            yield: "15 Qt",
+            harvestTime: "180 days",
+            icon: "🌸",
+            description:
+              "BT cotton is genetically modified to resist bollworm pests, leading to higher yields. It grows best in deep, well-drained sandy loam soils with adequate moisture.",
+            tips: "Implement integrated pest management practices. Ensure timely irrigation and avoid water stress during flowering and boll formation stages.",
+          },
+          sugarcane: {
+            name: "Sugarcane",
+            season: "Kharif Season • Feb - Dec",
+            suitability: "84%",
+            price: "₹280",
+            yield: "800 Qt",
+            harvestTime: "365 days",
+            icon: "🎋",
+            description:
+              "Sugarcane is a tropical crop that requires a warm climate and abundant water supply. It thrives in well-drained, fertile soils rich in organic matter.",
+            tips: "Maintain proper irrigation schedules to avoid water stress. Use recommended fertilizers and monitor for pests like sugarcane borer and aphids.",
+          },
+        };
+        const cropInfo = cropDetails[crop];
+        if (!cropInfo) return;
+        const modalContent = `
+                <h2 style="margin-bottom: 10px; color: #333;">${cropInfo.icon} ${cropInfo.name}</h2>
+                <p style="color: #666; margin-bottom: 5px;"><strong>Season:</strong> ${cropInfo.season}</p>
+                <p style="color: #666; margin-bottom: 5px;"><strong>Suitability:</strong> ${cropInfo.suitability} Match</p>
+                <p style="color: #666; margin-bottom: 5px;"><strong>Price/Quintal:</strong> ₹${cropInfo.price}</p>
+                <p style="color: #666; margin-bottom: 5px;"><strong>Expected Yield:</strong> ${cropInfo.yield}</p>
+                <p style="color: #666; margin-bottom: 15px;"><strong>Days to Harvest:</strong> ${cropInfo.harvestTime}</p>
+                <div style="margin-bottom: 15px;">
+                    <h4 style="color: #333; margin-bottom: 10px;">🌱 Description:</h4>
+                    <p style="color: #666; line-height: 1.4; font-size: 14px;">${cropInfo.description}</p>
+                </div>
+                <div>
+                    <h4 style="color: #333; margin-bottom: 10px;">💡 Tips for Successful Cultivation:</h4>
+                    <p style="color: #666; line-height: 1.4; font-size: 14px;">${cropInfo.tips}</p>
+                </div>
+                <button onclick="closeModal('crop-detail-modal')" style="background: #4CAF50; color: white; border: none; padding: 10px 20px; border-radius: 20px; margin-top: 20px; cursor: pointer;">Close</button>
+            `;
+        document.getElementById("crop-detail-content").innerHTML = modalContent;
+        openModal("crop-detail-modal");
+      }
+      function openModal(modalId) {
+        document.getElementById(modalId).style.display = "flex";
+      }
+      function closeModal(modalId) {
+        document.getElementById(modalId).style.display = "none";
+      }
+      function contactExpert() {
+        alert(
+          currentLanguage === "en"
+            ? "Contacting expert..."
+            : "विशेषज्ञ से संपर्क कर रहे हैं..."
+        );
+      }
+      function buyTreatment() {
+        alert(
+          currentLanguage === "en"
+            ? "Redirecting to purchase page..."
+            : "खरीद पृष्ठ पर पुनः निर्देशित कर रहे हैं..."
+        );
+      }
+      function toggleLanguageForNewContent() {
+        document.querySelectorAll(".language-text").forEach((element) => {
+          const text = element.getAttribute(`data-${currentLanguage}`);
+          if (text) {
+            element.textContent = text;
+          }
+        });
+      }
+      // Initialize
+      toggleLanguage();
+      switchPage("home");
+    </script>
+  </body>
+</html>

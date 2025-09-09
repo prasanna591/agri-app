@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FarmAI - Smart Farmer Advisory</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+
+      .phone-container {
+        width: 375px;
+        height: 667px;
+        background: #000;
+        border-radius: 30px;
+        padding: 20px 15px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .screen {
+        width: 100%;
+        height: 100%;
+        background: #fff;
+        border-radius: 20px;
+        overflow: hidden;
+        position: relative;
+      }
+
+      .header {
+        background: linear-gradient(135deg, #4caf50, #2e7d32);
+        color: white;
+        padding: 20px 15px 15px;
+        text-align: center;
+        position: relative;
+      }
+
+      .logo {
+        font-size: 24px;
+        font-weight: bold;
+        margin-bottom: 5px;
+      }
+
+      .tagline {
+        font-size: 12px;
+        opacity: 0.9;
+      }
+
+      .language-switch {
+        position: absolute;
+        top: 20px;
+        right: 15px;
+        background: rgba(255, 255, 255, 0.2);
+        border: none;
+        color: white;
+        padding: 5px 10px;
+        border-radius: 15px;
+        font-size: 10px;
+        cursor: pointer;
+      }
+
+      .main-content {
+        padding: 20px 15px;
+        height: calc(100% - 80px);
+        overflow-y: auto;
+      }
+
+      .feature-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        margin-bottom: 20px;
+      }
+
+      .feature-card {
+        background: #fff;
+        border-radius: 15px;
+        padding: 20px;
+        text-align: center;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+      }
+
+      .feature-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        border-color: #4caf50;
+      }
+
+      .feature-card.active {
+        background: #e8f5e8;
+        border-color: #4caf50;
+      }
+
+      .feature-icon {
+        font-size: 30px;
+        margin-bottom: 10px;
+      }
+
+      .feature-title {
+        font-size: 14px;
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 5px;
+      }
+
+      .feature-desc {
+        font-size: 10px;
+        color: #666;
+        line-height: 1.3;
+      }
+
+      .demo-section {
+        background: #f8f9fa;
+        border-radius: 15px;
+        padding: 20px;
+        margin-top: 20px;
+        display: none;
+      }
+
+      .demo-section.active {
+        display: block;
+        animation: fadeIn 0.5s ease;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .chat-container {
+        height: 300px;
+        overflow-y: auto;
+        border: 1px solid #e0e0e0;
+        border-radius: 10px;
+        padding: 15px;
+        background: white;
+      }
+
+      .message {
+        margin-bottom: 15px;
+        padding: 10px 15px;
+        border-radius: 18px;
+        max-width: 80%;
+        word-wrap: break-word;
+      }
+
+      .user-message {
+        background: #4caf50;
+        color: white;
+        margin-left: auto;
+      }
+
+      .bot-message {
+        background: #f1f1f1;
+        color: #333;
+      }
+
+      .input-group {
+        display: flex;
+        gap: 10px;
+        margin-top: 10px;
+      }
+
+      .chat-input {
+        flex: 1;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 20px;
+        outline: none;
+      }
+
+      .send-btn {
+        background: #4caf50;
+        color: white;
+        border: none;
+        padding: 10px 15px;
+        border-radius: 20px;
+        cursor: pointer;
+      }
+
+      .image-upload {
+        border: 2px dashed #4caf50;
+        border-radius: 10px;
+        padding: 30px;
+        text-align: center;
+        cursor: pointer;
+        transition: background 0.3s;
+      }
+
+      .image-upload:hover {
+        background: #f8f9fa;
+      }
+
+      .upload-icon {
+        font-size: 40px;
+        color: #4caf50;
+        margin-bottom: 10px;
+      }
+
+      .crop-recommendation {
+        display: grid;
+        gap: 10px;
+      }
+
+      .crop-item {
+        background: white;
+        padding: 15px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+
+      .crop-icon {
+        font-size: 30px;
+        width: 50px;
+        text-align: center;
+      }
+
+      .crop-info {
+        flex: 1;
+      }
+
+      .crop-name {
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 5px;
+      }
+
+      .crop-suitability {
+        font-size: 12px;
+        color: #666;
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+      }
+
+      .stat-card {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        text-align: center;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+
+      .stat-number {
+        font-size: 24px;
+        font-weight: bold;
+        color: #4caf50;
+        margin-bottom: 5px;
+      }
+
+      .stat-label {
+        font-size: 12px;
+        color: #666;
+      }
+
+      .voice-btn {
+        background: #ff5722;
+        color: white;
+        border: none;
+        padding: 10px;
+        border-radius: 50%;
+        cursor: pointer;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .loading {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 2px solid #f3f3f3;
+        border-top: 2px solid #4caf50;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      .language-text {
+        transition: opacity 0.3s ease;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="phone-container">
+      <div class="screen">
+        <div class="header">
+          <button class="language-switch" onclick="toggleLanguage()">
+            <span id="lang-indicator">EN</span>
+          </button>
+          <div class="logo">🌱 FarmAI</div>
+          <div class="tagline">
+            <span
+              class="language-text"
+              data-en="Your Smart Farming Assistant"
+              data-hi="आपका स्मार्ट कृषि सहायक"
+              >Your Smart Farming Assistant</span
+            >
+          </div>
+        </div>
+
+        <div class="main-content">
+          <div class="feature-grid">
+            <div class="feature-card" onclick="showDemo('disease')">
+              <div class="feature-icon">📷</div>
+              <div class="feature-title">
+                <span
+                  class="language-text"
+                  data-en="Disease Detection"
+                  data-hi="रोग पहचान"
+                  >Disease Detection</span
+                >
+              </div>
+              <div class="feature-desc">
+                <span
+                  class="language-text"
+                  data-en="Upload plant photos for instant diagnosis"
+                  data-hi="तुरंत निदान के लिए पौधे की तस्वीर अपलोड करें"
+                  >Upload plant photos for instant diagnosis</span
+                >
+              </div>
+            </div>
+
+            <div class="feature-card" onclick="showDemo('chat')">
+              <div class="feature-icon">💬</div>
+              <div class="feature-title">
+                <span
+                  class="language-text"
+                  data-en="AI Chat Advisory"
+                  data-hi="एआई चैट सलाह"
+                  >AI Chat Advisory</span
+                >
+              </div>
+              <div class="feature-desc">
+                <span
+                  class="language-text"
+                  data-en="Get expert advice in your language"
+                  data-hi="अपनी भाषा में विशेषज्ञ सलाह प्राप्त करें"
+                  >Get expert advice in your language</span
+                >
+              </div>
+            </div>
+
+            <div class="feature-card" onclick="showDemo('crops')">
+              <div class="feature-icon">🌾</div>
+              <div class="feature-title">
+                <span
+                  class="language-text"
+                  data-en="Crop Recommend"
+                  data-hi="फसल सुझाव"
+                  >Crop Recommend</span
+                >
+              </div>
+              <div class="feature-desc">
+                <span
+                  class="language-text"
+                  data-en="Best crops for your soil & weather"
+                  data-hi="आपकी मिट्टी और मौसम के लिए बेहतरीन फसलें"
+                  >Best crops for your soil & weather</span
+                >
+              </div>
+            </div>
+
+            <div class="feature-card" onclick="showDemo('market')">
+              <div class="feature-icon">🛒</div>
+              <div class="feature-title">
+                <span
+                  class="language-text"
+                  data-en="Market Connect"
+                  data-hi="बाजार कनेक्ट"
+                  >Market Connect</span
+                >
+              </div>
+              <div class="feature-desc">
+                <span
+                  class="language-text"
+                  data-en="Direct selling & buying platform"
+                  data-hi="प्रत्यक्ष बिक्री और खरीदारी प्लेटफॉर्म"
+                  >Direct selling & buying platform</span
+                >
+              </div>
+            </div>
+          </div>
+
+          <!-- Disease Detection Demo -->
+          <div id="disease-demo" class="demo-section">
+            <h3 style="margin-bottom: 15px; color: #333">
+              <span
+                class="language-text"
+                data-en="Plant Disease Detection"
+                data-hi="पौधे की बीमारी पहचान"
+                >Plant Disease Detection</span
+              >
+            </h3>
+            <div class="image-upload" onclick="simulateImageUpload()">
+              <div class="upload-icon">📷</div>
+              <div>
+                <span
+                  class="language-text"
+                  data-en="Tap to upload plant image"
+                  data-hi="पौधे की तस्वीर अपलोड करने के लिए टैप करें"
+                  >Tap to upload plant image</span
+                >
+              </div>
+            </div>
+            <div
+              id="disease-result"
+              style="
+                margin-top: 15px;
+                padding: 15px;
+                background: white;
+                border-radius: 10px;
+                display: none;
+              "
+            >
+              <div
+                style="color: #d32f2f; font-weight: bold; margin-bottom: 10px"
+              >
+                🦠 Leaf Blight Detected
+              </div>
+              <div style="font-size: 14px; color: #666; line-height: 1.4">
+                <strong>Treatment:</strong> Apply copper-based fungicide. Remove
+                affected leaves. Ensure proper drainage.
+              </div>
+            </div>
+          </div>
+
+          <!-- Chat Demo -->
+          <div id="chat-demo" class="demo-section">
+            <h3 style="margin-bottom: 15px; color: #333">
+              <span
+                class="language-text"
+                data-en="AI Chat Advisory"
+                data-hi="एआई चैट सलाह"
+                >AI Chat Advisory</span
+              >
+            </h3>
+            <div class="chat-container" id="chat-messages">
+              <div class="message bot-message">
+                <span
+                  class="language-text"
+                  data-en="Hello! I'm your farming assistant. Ask me anything about crops, diseases, or farming techniques."
+                  data-hi="नमस्ते! मैं आपका कृषि सहायक हूं। फसलों, बीमारियों या खेती की तकनीकों के बारे में कुछ भी पूछें।"
+                  >Hello! I'm your farming assistant. Ask me anything about
+                  crops, diseases, or farming techniques.</span
+                >
+              </div>
+            </div>
+            <div class="input-group">
+              <input
+                type="text"
+                class="chat-input"
+                id="chat-input"
+                placeholder="Type your question..."
+              />
+              <button class="voice-btn" onclick="simulateVoice()">🎤</button>
+              <button class="send-btn" onclick="sendMessage()">Send</button>
+            </div>
+          </div>
+
+          <!-- Crop Recommendation Demo -->
+          <div id="crops-demo" class="demo-section">
+            <h3 style="margin-bottom: 15px; color: #333">
+              <span
+                class="language-text"
+                data-en="Recommended Crops"
+                data-hi="सुझाई गई फसलें"
+                >Recommended Crops</span
+              >
+            </h3>
+            <div class="crop-recommendation">
+              <div class="crop-item">
+                <div class="crop-icon">🌾</div>
+                <div class="crop-info">
+                  <div class="crop-name">Wheat</div>
+                  <div class="crop-suitability">95% suitable for your soil</div>
+                </div>
+              </div>
+              <div class="crop-item">
+                <div class="crop-icon">🌽</div>
+                <div class="crop-info">
+                  <div class="crop-name">Maize</div>
+                  <div class="crop-suitability">88% suitable for your soil</div>
+                </div>
+              </div>
+              <div class="crop-item">
+                <div class="crop-icon">🥔</div>
+                <div class="crop-info">
+                  <div class="crop-name">Potato</div>
+                  <div class="crop-suitability">82% suitable for your soil</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Market Connect Demo -->
+          <div id="market-demo" class="demo-section">
+            <h3 style="margin-bottom: 15px; color: #333">
+              <span
+                class="language-text"
+                data-en="Market Insights"
+                data-hi="बाजार की जानकारी"
+                >Market Insights</span
+              >
+            </h3>
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div class="stat-number">₹25/kg</div>
+                <div class="stat-label">Wheat Price Today</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-number">₹18/kg</div>
+                <div class="stat-label">Rice Price Today</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-number">50+</div>
+                <div class="stat-label">Nearby Buyers</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-number">15%</div>
+                <div class="stat-label">Price Increase</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let currentLanguage = "en";
+      let chatMessages = [];
+
+      function toggleLanguage() {
+        currentLanguage = currentLanguage === "en" ? "hi" : "en";
+        document.getElementById("lang-indicator").textContent =
+          currentLanguage.toUpperCase();
+
+        document.querySelectorAll(".language-text").forEach((element) => {
+          const text = element.getAttribute(`data-${currentLanguage}`);
+          if (text) {
+            element.textContent = text;
+          }
+        });
+      }
+
+      function showDemo(feature) {
+        // Remove active class from all cards
+        document.querySelectorAll(".feature-card").forEach((card) => {
+          card.classList.remove("active");
+        });
+
+        // Hide all demo sections
+        document.querySelectorAll(".demo-section").forEach((section) => {
+          section.classList.remove("active");
+        });
+
+        // Show selected demo
+        const selectedCard = event.target.closest(".feature-card");
+        selectedCard.classList.add("active");
+        document.getElementById(feature + "-demo").classList.add("active");
+      }
+
+      function simulateImageUpload() {
+        const result = document.getElementById("disease-result");
+        result.style.display = "block";
+        result.innerHTML = '<div class="loading"></div> Analyzing image...';
+
+        setTimeout(() => {
+          result.innerHTML = `
+                    <div style="color: #d32f2f; font-weight: bold; margin-bottom: 10px;">🦠 Leaf Blight Detected (87% confidence)</div>
+                    <div style="font-size: 14px; color: #666; line-height: 1.4;">
+                        <strong>Treatment:</strong> Apply copper-based fungicide every 7 days. Remove affected leaves and burn them. Ensure proper drainage and avoid overhead watering.
+                        <br><br>
+                        <strong>Prevention:</strong> Use disease-resistant varieties and maintain crop rotation.
+                    </div>
+                `;
+        }, 2000);
+      }
+
+      function sendMessage() {
+        const input = document.getElementById("chat-input");
+        const message = input.value.trim();
+
+        if (!message) return;
+
+        // Add user message
+        addChatMessage(message, "user");
+        input.value = "";
+
+        // Simulate bot response
+        setTimeout(() => {
+          const responses = [
+            "Based on your location and soil type, I recommend using organic fertilizers for better yield. The NPK ratio should be 10:26:26 for your current crop.",
+            "For pest control, try neem oil spray in the evening. Mix 2ml neem oil per liter of water and spray twice a week.",
+            "The weather forecast shows rain in 3 days. I suggest harvesting your mature crops before then to avoid damage.",
+            "Your soil pH seems acidic. Add lime at 2-3 kg per acre to balance it for optimal crop growth.",
+          ];
+
+          const randomResponse =
+            responses[Math.floor(Math.random() * responses.length)];
+          addChatMessage(randomResponse, "bot");
+        }, 1500);
+      }
+
+      function addChatMessage(message, sender) {
+        const chatContainer = document.getElementById("chat-messages");
+        const messageDiv = document.createElement("div");
+        messageDiv.className = `message ${sender}-message`;
+        messageDiv.textContent = message;
+        chatContainer.appendChild(messageDiv);
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+      }
+
+      function simulateVoice() {
+        const voiceBtn = event.target;
+        voiceBtn.innerHTML = "🔴";
+        voiceBtn.style.background = "#f44336";
+
+        setTimeout(() => {
+          voiceBtn.innerHTML = "🎤";
+          voiceBtn.style.background = "#FF5722";
+
+          // Simulate voice input
+          const input = document.getElementById("chat-input");
+          input.value = "What fertilizer should I use for tomatoes?";
+
+          setTimeout(() => {
+            sendMessage();
+          }, 500);
+        }, 2000);
+      }
+
+      // Handle Enter key in chat
+      document
+        .getElementById("chat-input")
+        .addEventListener("keypress", function (e) {
+          if (e.key === "Enter") {
+            sendMessage();
+          }
+        });
+
+      // Auto-show chat demo on load
+      setTimeout(() => {
+        showDemo("chat");
+      }, 1000);
+    </script>
+  </body>
+</html>
